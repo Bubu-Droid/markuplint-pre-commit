@@ -1,0 +1,7 @@
+- id: markuplint
+  name: markuplint
+  description: "An HTML linter"
+  entry: markuplint
+  language: node
+  types: ["html"]
+  additional_dependencies: ["markuplint@5.11.0"]
