@@ -1,0 +1,38 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "markuplint version to mirror, for example v5.11.0"
+        required: true
+        type: string
+permissions:
+  contents: write
+# Two releases at once would both try to push to main.
+concurrency:
+  group: release
+jobs:
+  release:
+    name: Mirror a markuplint release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: main
+          fetch-depth: 0
+      # mirror.py runs the hook before pushing, and markuplint needs Node 24.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: git config --global user.name "github-actions[bot]"
+      - run: git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      # The checkout stores no credentials, so let git push log in through gh.
+      - run: |
+          gh auth setup-git
+          uv run --no-project mirror.py "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
