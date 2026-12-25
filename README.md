@@ -13,7 +13,7 @@ Add this to your `.pre-commit-config.yaml`:
 
 ```yaml
 repos:
-  - repo: https://github.com/<owner>/markuplint-pre-commit
+  - repo: https://github.com/Bubu-Droid/markuplint-pre-commit
     rev: v5.11.0
     hooks:
       - id: markuplint
