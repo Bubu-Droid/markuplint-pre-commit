@@ -2,20 +2,23 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #     "packaging",
+#     "pre-commit",
 # ]
 # ///
 #
 # Adapted from https://github.com/tombi-toml/tombi-pre-commit
 # Copyright (c) 2025 tombi-toml, MIT License (same permission text as in LICENSE).
-"""Mirror a markuplint release: update the pinned versions, commit, tag and release.
+"""Mirror a markuplint release: update the pinned versions, test, tag and release.
 
 This pushes to origin and creates a GitHub release, so it is meant to run in CI.
 """
 
 import argparse
 import json
+import os
 import re
 import subprocess
+import sys
 import urllib.parse
 import urllib.request
 from http.client import HTTPResponse
@@ -144,6 +147,9 @@ def commit_and_tag(version: Version, tag_name: str, *, push_main: bool) -> None:
     else:
         print("Version files are already up to date.")
 
+    # Everything so far is local. A failure here stops before anything is pushed.
+    test_hook()
+
     run("git", "tag", tag_name)
     if push_main:
         run("git", "push", "origin", "HEAD:refs/heads/main")
@@ -151,6 +157,13 @@ def commit_and_tag(version: Version, tag_name: str, *, push_main: bool) -> None:
         # Mirroring an old version must not downgrade the files on main.
         print("Not the latest version. Pushing only the tag.")
     run("git", "push", "origin", f"refs/tags/{tag_name}")
+
+
+def test_hook() -> None:
+    """Install the committed hook and run it on the test fixtures."""
+    # The hook runs packages from npm, which have no need for the GitHub token.
+    env = {name: os.environ[name] for name in os.environ if name != "GH_TOKEN"}
+    run(sys.executable, "-m", "unittest", "-v", "tests.test_hook", env=env)
 
 
 def update_version_in_files(version: Version) -> None:
@@ -203,8 +216,8 @@ def has_staged_changes() -> bool:
     return not check("git", "diff", "--cached", "--quiet", no=1)
 
 
-def run(*command: str) -> None:
-    _ = subprocess.run(command, check=True)
+def run(*command: str, env: dict[str, str] | None = None) -> None:
+    _ = subprocess.run(command, check=True, env=env)
 
 
 def check(*command: str, no: int) -> bool:
