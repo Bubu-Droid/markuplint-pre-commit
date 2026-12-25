@@ -18,7 +18,9 @@ import re
 import subprocess
 import urllib.parse
 import urllib.request
+from http.client import HTTPResponse
 from pathlib import Path
+from typing import cast
 
 from packaging.version import Version
 
@@ -33,12 +35,18 @@ README_PATH = Path("README.md")
 VERSION_PATTERN = r"\d+\.\d+\.\d+"
 
 
+class Args(argparse.Namespace):
+    """Tells type checkers which arguments the parser returns."""
+
+    version: str = ""
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument(
+    _ = parser.add_argument(
         "version", help="markuplint version to mirror, for example v5.11.0"
     )
-    args = parser.parse_args()
+    args = parser.parse_args(namespace=Args())
 
     version = parse_version(args.version)
     tag_name = f"v{version}"
@@ -94,8 +102,10 @@ def fetch_stable_versions(package: str) -> set[Version]:
         url,
         headers={"Accept": "application/vnd.npm.install-v1+json"},
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        metadata = json.load(response)
+    with cast(
+        HTTPResponse, urllib.request.urlopen(request, timeout=30)
+    ) as response:
+        metadata = cast(dict[str, dict[str, object]], json.load(response))
 
     versions = {
         Version(number)
@@ -157,7 +167,8 @@ def update_version_in_files(version: Version) -> None:
     readme = replace(
         rf"markuplint@{VERSION_PATTERN}", f"markuplint@{version}", readme
     )
-    for package in sorted(set(re.findall(r"(@markuplint/[\w-]+)@\d", readme))):
+    packages: list[str] = re.findall(r"(@markuplint/[\w-]+)@\d", readme)
+    for package in sorted(set(packages)):
         plugin_version = resolve_plugin_version(package, version)
         readme = replace(
             rf"{package}@{VERSION_PATTERN}",
@@ -166,8 +177,8 @@ def update_version_in_files(version: Version) -> None:
         )
 
     # Written last, so that an error above leaves both files untouched.
-    HOOKS_PATH.write_text(hooks)
-    README_PATH.write_text(readme)
+    _ = HOOKS_PATH.write_text(hooks)
+    _ = README_PATH.write_text(readme)
 
 
 def replace(pattern: str, replacement: str, content: str) -> str:
@@ -193,7 +204,7 @@ def has_staged_changes() -> bool:
 
 
 def run(*command: str) -> None:
-    subprocess.run(command, check=True)
+    _ = subprocess.run(command, check=True)
 
 
 def check(*command: str, no: int) -> bool:
