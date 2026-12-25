@@ -4,6 +4,9 @@
 #     "packaging",
 # ]
 # ///
+#
+# Adapted from https://github.com/tombi-toml/tombi-pre-commit
+# Copyright (c) 2025 tombi-toml, MIT License (same permission text as in LICENSE).
 """Mirror a markuplint release: update the pinned versions, commit, tag and release.
 
 This pushes to origin and creates a GitHub release, so it is meant to run in CI.
