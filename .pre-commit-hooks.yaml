@@ -4,4 +4,4 @@
   entry: markuplint
   language: node
   types: ["html"]
-  additional_dependencies: ["markuplint@5.11.0"]
+  additional_dependencies: ["markuplint@5.12.0"]

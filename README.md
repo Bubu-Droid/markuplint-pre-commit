@@ -14,7 +14,7 @@ Add this to your `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/Bubu-Droid/markuplint-pre-commit
-    rev: v5.11.0
+    rev: v5.12.0
     hooks:
       - id: markuplint
 ```
@@ -24,7 +24,7 @@ Or, with [prek](https://github.com/j178/prek), add this to your `prek.toml`:
 ```toml
 [[repos]]
 repo = "https://github.com/Bubu-Droid/markuplint-pre-commit"
-rev = "v5.11.0"
+rev = "v5.12.0"
 hooks = [{ id = "markuplint" }]
 ```
 
@@ -53,9 +53,9 @@ hooks:
   - id: markuplint
     types: [vue]
     additional_dependencies:
-      - markuplint@5.11.0
-      - "@markuplint/vue-parser@5.11.0"
-      - "@markuplint/vue-spec@5.11.0"
+      - markuplint@5.12.0
+      - "@markuplint/vue-parser@5.12.0"
+      - "@markuplint/vue-spec@5.12.0"
 ```
 
 `markuplint` has to be listed again because `additional_dependencies` replaces the hook's own list. Remember to update
